@@ -104,6 +104,7 @@ ehthumbs.db
 # ==============================================================================
 Exams_and_Quizzes/
 Teaching Notes/
+Teaching_Notes/
 **/*_Homework.zip
 **/*_Homework_Bank.md
 .latexmkrc
