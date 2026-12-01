@@ -274,19 +274,20 @@
     }
 
     // Axes
+    const axisScale = spec.axisScale || 1;
     ctx.strokeStyle = "#334155";
     ctx.lineWidth = 1.4;
     ctx.strokeRect(plotL, plotT, plotW, plotH);
     ctx.font = "10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.fillStyle = "#334155";
     ctx.textAlign = "center";
-    for (let gx = 0; gx <= xMax; gx++) ctx.fillText(String(gx), tx(gx), plotB + 13);
+    for (let gx = 0; gx <= xMax; gx++) ctx.fillText(String(gx * axisScale), tx(gx), plotB + 13);
     ctx.font = "700 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
     ctx.fillText(spec.xLabel || "x1", plotL + plotW / 2, plotB + 27);
     ctx.textAlign = "right";
     ctx.font = "10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
     for (let gy = 0; gy <= yMax; gy += (yMax >= 10 ? 2 : 1)) {
-      ctx.fillText(String(gy), plotL - 7, ty(gy) + 3.5);
+      ctx.fillText(String(gy * axisScale), plotL - 7, ty(gy) + 3.5);
     }
     ctx.save();
     ctx.translate(padX + 14, plotT + plotH / 2);
@@ -365,6 +366,12 @@
         color: "#b91c1c", border: "#fca5a5", bg: "#fef2f2", h: 16
       });
     }
+    (spec.latticePoints || []).forEach(lp => {
+      ctx.beginPath();
+      ctx.arc(tx(lp[0]), ty(lp[1]), 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = lp[2] || "#475569";
+      ctx.fill();
+    });
     (spec.points || []).forEach(pt => {
       const px = tx(pt.x), py = ty(pt.y);
       ctx.beginPath();
@@ -613,16 +620,19 @@
     ctx.lineWidth = 1.3;
     ctx.strokeRect(plotL, plotT, plotW, plotH);
 
+    const xSuf = spec.xSuffix !== undefined ? spec.xSuffix : "";
+    const yPre = spec.yPrefix !== undefined ? spec.yPrefix : "$";
+    const ySuf = spec.ySuffix !== undefined ? spec.ySuffix : "";
     ctx.font = "10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.fillStyle = "#334155";
     ctx.textAlign = "center";
-    for (let gx = xMin; gx <= xMax; gx += xStep) ctx.fillText(String(gx), tx(gx), plotB + 13);
+    for (let gx = xMin; gx <= xMax + 1e-6; gx += xStep) ctx.fillText(String(Math.round(gx * 100) / 100) + xSuf, tx(gx), plotB + 13);
     ctx.font = "700 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
     ctx.fillText(spec.xLabel || "Quantity Q", plotL + plotW / 2, plotB + 27);
 
     ctx.textAlign = "right";
     ctx.font = "10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
-    for (let gy = yMin; gy <= yMax; gy += yStep) ctx.fillText("$" + gy, plotL - 6, ty(gy) + 3.5);
+    for (let gy = yMin; gy <= yMax + 1e-6; gy += yStep) ctx.fillText(yPre + String(Math.round(gy * 100) / 100) + ySuf, plotL - 6, ty(gy) + 3.5);
 
     ctx.save();
     ctx.translate(padX + 13, plotT + plotH / 2);
